@@ -641,23 +641,7 @@ html[data-theme="dark"] .card-star { background: rgba(20, 18, 16, 0.82); }
 
 /* 등록 후 다시 확인한 게시물 */
 .card.is-viewed {
-  background: color-mix(in srgb, var(--surface) 88%, #000 12%);
-  border-color: var(--line-strong);
-  opacity: 0.78;
-}
-.card.is-viewed .card-media img,
-.card.is-viewed .card-media.tile,
-.card.is-viewed .card-memo {
-  filter: brightness(0.86);
-}
-html[data-theme="dark"] .card.is-viewed {
-  background: color-mix(in srgb, var(--surface) 76%, #000 24%);
-  opacity: 0.72;
-}
-html[data-theme="dark"] .card.is-viewed .card-media img,
-html[data-theme="dark"] .card.is-viewed .card-media.tile,
-html[data-theme="dark"] .card.is-viewed .card-memo {
-  filter: brightness(0.76);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
 }
 .card-kicker .k-viewed {
   flex: none;
