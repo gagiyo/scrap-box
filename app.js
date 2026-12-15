@@ -13,7 +13,7 @@ var BACKUP_VERSION = 2;
    섞인 화면이 뜬다. index.html이 이 값을 보고 버전을 맞추며, 다를 때는 캐시를 비우고
    한 번만 새로 불러온다(자가 복구). 버전을 올릴 때는 SHELL_VERSION과 index.html의
    data-shell·?v= 값·sw.js의 CACHE/SHELL을 함께 올린다. */
-var SHELL_VERSION = '10';
+var SHELL_VERSION = '11';
 if (typeof window !== 'undefined') window.SCRAPBOX_SHELL_VERSION = SHELL_VERSION;
 
 var TYPE_LABEL = { link: '링크', image: '이미지', memo: '메모' };
@@ -577,6 +577,7 @@ function renderCardHTML(item, ctx) {
   var folder = c.folder || null;
   var picked = !!(c.selectionMode && c.selected);
   var star = !!item.favorite;
+  var viewed = !!item.viewedAt;
   var sel = !!c.selectionMode;
   // 제목 없이 저장한 메모는 카드에서 본문이 제목 역할을 한다 (리스트 보기에서는 제목 유지)
   var noTitle = item.type === 'memo' && !oneLine(item.title, 200);
@@ -601,7 +602,7 @@ function renderCardHTML(item, ctx) {
   var folderColor = folder ? (folder.color || 'var(--ink-3)') : 'var(--ink-3)';
 
   return '' +
-    '<article class="card' + (picked ? ' picked' : '') + (star ? ' has-star' : '') + (noTitle ? ' no-title' : '') + '"' +
+    '<article class="card' + (picked ? ' picked' : '') + (star ? ' has-star' : '') + (viewed ? ' is-viewed' : '') + (noTitle ? ' no-title' : '') + '"' +
     ' data-id="' + esc(item.id) + '" data-type="' + esc(item.type) + '"' +
     ' role="button" tabindex="0" aria-label="' + esc(title + ' · ' + folderName) + '">' +
       cardMediaHTML(item, c) +
@@ -610,6 +611,7 @@ function renderCardHTML(item, ctx) {
       '<div class="card-body">' +
         '<div class="card-kicker">' + kicker +
           (item.type === 'link' && item.siteName ? '<span class="k-dot"></span><span class="k-type">' + esc(truncate(item.siteName, 16)) + '</span>' : '') +
+          (viewed ? '<span class="k-dot"></span><span class="k-viewed">확인</span>' : '') +
         '</div>' +
         '<h3 class="card-title">' + esc(title) + '</h3>' +
         note +
@@ -2544,6 +2546,10 @@ function findItem(id) {
 function openDetail(id) {
   var item = findItem(id);
   if (!item) return;
+  if (!item.viewedAt) {
+    item.viewedAt = Date.now();
+    dbPut('items', item).then(render).catch(function () { /* noop */ });
+  }
   state.detailId = id;
   renderDetail(item);
   openSheet(ui.detailSheet);
