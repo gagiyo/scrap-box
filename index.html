@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="light" data-shell="12">
+<html lang="ko" data-theme="light" data-shell="13">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="스크랩박스">
 <meta name="format-detection" content="telephone=no">
-<link rel="stylesheet" href="./styles.css?v=12">
+<link rel="stylesheet" href="./styles.css?v=13">
 <script>
 (function () {
   try {
@@ -216,10 +216,15 @@
         <p class="hint lead">제목 없이 한 줄만 적어도 저장돼요. 나중에 검색으로 찾아요.</p>
       </div>
 
-      <label class="field">
-        <span class="label" id="titleLabel">제목 <em>선택</em></span>
-        <input id="addTitleInput" class="input" placeholder="비워두면 주소·본문에서 채워요" autocomplete="off">
-      </label>
+      <div class="field">
+        <label class="label" id="titleLabel" for="addTitleInput">제목 <em>선택</em></label>
+        <div class="title-wrap">
+          <input id="addTitleInput" class="input" placeholder="비워두면 주소·본문에서 채워요" autocomplete="off">
+          <button type="button" class="title-clear" id="btnTitleClear" aria-label="제목 지우기" hidden>
+            <svg class="ico"><use href="#i-close"/></svg>
+          </button>
+        </div>
+      </div>
 
       <label class="field">
         <span class="label" id="memoLabel">메모</span>
@@ -404,7 +409,7 @@
   </div>
 </section>
 
-<script src="./app.js?v=12"></script>
+<script src="./app.js?v=13"></script>
 <script>
 /* 껍데기 버전 자가 복구: 새 index.html에 옛 app.js(서비스워커 캐시)가 붙어
    버튼이 안 먹거나 두 번 뜨는 일을 막는다. 버전이 다르면 캐시를 비우고 한 번만 새로 연다. */

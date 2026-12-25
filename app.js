@@ -13,7 +13,7 @@ var BACKUP_VERSION = 2;
    섞인 화면이 뜬다. index.html이 이 값을 보고 버전을 맞추며, 다를 때는 캐시를 비우고
    한 번만 새로 불러온다(자가 복구). 버전을 올릴 때는 SHELL_VERSION과 index.html의
    data-shell·?v= 값·sw.js의 CACHE/SHELL을 함께 올린다. */
-var SHELL_VERSION = '12';
+var SHELL_VERSION = '13';
 if (typeof window !== 'undefined') window.SCRAPBOX_SHELL_VERSION = SHELL_VERSION;
 
 var TYPE_LABEL = { link: '링크', image: '이미지', memo: '메모' };
@@ -1042,7 +1042,7 @@ function cacheUI() {
     'selectionBar', 'selCount', 'selCopy', 'selMove', 'selDelete', 'selCancel', 'toasts',
     'addSheet', 'addHeading', 'addTypeSeg', 'addUrl', 'btnPasteUrl', 'previewCard',
     'previewThumb', 'previewTitle', 'previewDesc', 'previewHint', 'btnPreviewClear',
-    'fileInput', 'btnPickImage', 'btnPasteImage', 'imgStrip', 'imageHint', 'titleLabel', 'addTitleInput',
+    'fileInput', 'btnPickImage', 'btnPasteImage', 'imgStrip', 'imageHint', 'titleLabel', 'addTitleInput', 'btnTitleClear',
     'memoLabel', 'addMemo', 'memoCount', 'addFolderChips', 'addTags', 'addFav', 'btnSave',
     'detailSheet', 'detailBody', 'btnFav', 'btnEdit', 'btnItemDelete',
     'folderSheet', 'folderList', 'newFolderName', 'btnAddFolder', 'palette',
@@ -1427,6 +1427,7 @@ function resetAddForm() {
   ui.btnSave.disabled = false;
   ui.addUrl.value = '';
   ui.addTitleInput.value = '';
+  syncTitleClear();
   ui.addMemo.value = '';
   ui.addTags.value = '';
   ui.addFav.setAttribute('aria-checked', 'false');
@@ -1510,6 +1511,7 @@ function openAdd(opts) {
     });
     ui.addUrl.value = item.url || '';
     ui.addTitleInput.value = item.title || '';
+    syncTitleClear();
     ui.addMemo.value = item.memo || '';
     ui.addTags.value = tagsToText(item.tags);
     ui.addFav.setAttribute('aria-checked', item.favorite ? 'true' : 'false');
@@ -1541,6 +1543,7 @@ function openAdd(opts) {
 
   if (o.url) ui.addUrl.value = o.url;
   if (o.title) ui.addTitleInput.value = o.title;
+  syncTitleClear();
   if (o.memo) ui.addMemo.value = o.memo;
   if (o.tags) ui.addTags.value = tagsToText(o.tags);
   if (o.favorite) ui.addFav.setAttribute('aria-checked', 'true');
@@ -1558,6 +1561,11 @@ function openAdd(opts) {
     addFilesToAdd(o.images);
     setAddType('image', false);
   }
+}
+
+/** 제목 입력칸에 글자가 있을 때만 한 번에 지우기(×) 버튼을 보여 준다. */
+function syncTitleClear() {
+  if (ui.btnTitleClear) ui.btnTitleClear.hidden = !ui.addTitleInput.value;
 }
 
 function collectAddFields() {
@@ -2285,6 +2293,7 @@ var previewSeq = 0;
 
 function clearAutoFilled() {
   if (state.autoTitle && ui.addTitleInput.value.trim() === state.autoTitle) ui.addTitleInput.value = '';
+  syncTitleClear();
   if (state.autoMemo && ui.addMemo.value.trim() === state.autoMemo) {
     ui.addMemo.value = '';
     updateMemoCount();
@@ -2315,6 +2324,7 @@ function applyPreviewToForm(res, url) {
   if (!ui.addTitleInput.value.trim() && res.title) {
     ui.addTitleInput.value = truncate(res.title, 120);
     state.autoTitle = ui.addTitleInput.value.trim();
+    syncTitleClear();
   }
   if (!droppedDupMemo && !ui.addMemo.value.trim() && res.desc) {
     ui.addMemo.value = truncate(oneLine(res.desc, 200), 200);
@@ -2411,7 +2421,7 @@ function pasteIntoUrl() {
       ui.addUrl.value = found.url;
       if (!ui.addTitleInput.value.trim() && t !== found.raw) {
         var rest = t.replace(found.raw, '').replace(/\s+/g, ' ').trim();
-        if (rest && rest.length < 120) ui.addTitleInput.value = rest;
+        if (rest && rest.length < 120) { ui.addTitleInput.value = rest; syncTitleClear(); }
       }
       schedulePreview();
     } else {
@@ -3567,6 +3577,15 @@ function wireEvents() {
     var b = e.target.closest('[data-addtype]');
     if (!b || b.disabled) return;
     setAddType(b.getAttribute('data-addtype'), true);
+  });
+
+  ui.addTitleInput.addEventListener('input', syncTitleClear);
+  ui.btnTitleClear.addEventListener('click', function () {
+    ui.addTitleInput.value = '';
+    state.autoTitle = '';
+    syncTitleClear();
+    try { ui.addTitleInput.focus(); } catch (e) { /* noop */ }
+    try { ui.addTitleInput.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { /* noop */ }
   });
 
   ui.addUrl.addEventListener('input', schedulePreview);

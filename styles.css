@@ -979,6 +979,29 @@ textarea.input {
 .input-row .input { flex: 1; min-width: 0; }
 .paste-btn { flex: none; height: auto; padding: 0 11px; }
 
+/* 제목 입력칸 안의 한 번에 지우기(×) 버튼 */
+.title-wrap { position: relative; }
+.title-wrap .input { padding-right: 46px; }
+.title-clear {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.title-clear[hidden] { display: none; }
+.title-clear:active { background: var(--surface-3); color: var(--ink-2); }
+.title-clear .ico { width: 16px; height: 16px; stroke-width: 2.3; }
+
 .counter {
   align-self: flex-end;
   font-size: 10.5px;
